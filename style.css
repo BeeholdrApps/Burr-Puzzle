@@ -1,0 +1,392 @@
+:root {
+  color-scheme: light;
+  /* Wood grain, lengthwise and upright, to put over any color. The woods are the same in both themes */
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='500' height='240'%3E%3Cfilter id='g' x='0' y='0' width='1' height='1'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.006 .16' numOctaves='3' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .2 0 0 0 0 .07 0 0 0 0 .02 1.15 0 0 0 -.42'/%3E%3C/filter%3E%3Crect width='500' height='240' filter='url(%23g)'/%3E%3C/svg%3E");
+  --upright: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='500'%3E%3Cfilter id='g' x='0' y='0' width='1' height='1'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.16 .006' numOctaves='3' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .2 0 0 0 0 .07 0 0 0 0 .02 1.15 0 0 0 -.42'/%3E%3C/filter%3E%3Crect width='240' height='500' filter='url(%23g)'/%3E%3C/svg%3E");
+  --strip: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='500' height='16'%3E%3Cfilter id='g' x='0' y='0' width='1' height='1'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.006 .16' numOctaves='3' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .2 0 0 0 0 .07 0 0 0 0 .02 1.15 0 0 0 -.42'/%3E%3C/filter%3E%3Crect width='500' height='16' filter='url(%23g)'/%3E%3C/svg%3E");
+  --cherry: #a04a2c;
+  --spruce: #e3bb8a;
+  --ink: #17313a;
+  --quiet: #43606a;
+  --back: #bcd1d4;
+  --glow: #eef5f3;
+  --panel: #f3f8f7;
+  --line: #8daab0;
+  --accent: #9a4626;
+  --on-accent: #fff;
+  --lamp: #ffd447;
+  --lamp-off: #c3d2d4;
+}
+:root[data-theme=dark] {
+  color-scheme: dark;
+  --ink: #e9f0ee;
+  --quiet: #a5bcbf;
+  --back: #0f1f25;
+  --glow: #2c4a51;
+  --panel: #1a3037;
+  --line: #4d6b72;
+  --accent: #e2a06c;
+  --on-accent: #24120a;
+  --lamp: #ffd447;
+  --lamp-off: #2c444b;
+}
+
+* { box-sizing: border-box; margin: 0; min-width: 0; }
+[hidden] { display: none !important; }
+html, body { height: 100%; }
+
+body {
+  overflow: hidden;
+  font: 16px/1.45 "Segoe UI", system-ui, sans-serif;
+  color: var(--ink);
+  background: radial-gradient(circle at 50% 42%, var(--glow), var(--back) 75%) fixed var(--back);
+}
+/* The pool of light is behind the burr, which is on the right here */
+@media (min-width: 820px) {
+  body[data-now=title] { background-image: radial-gradient(circle at 70% 46%, var(--glow), var(--back) 65%); }
+}
+
+h1, h2, dd, .block strong { font-family: Bahnschrift, "DIN Alternate", "Segoe UI", system-ui, sans-serif; font-weight: 600; line-height: 1.1; }
+
+#view { position: fixed; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+#view.over-piece { cursor: pointer; }
+#view.dragging { cursor: grabbing; }
+
+/* ---- Buttons ---- */
+
+button {
+  font: inherit;
+  color: var(--ink);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  min-height: 44px;
+  padding: 0 18px;
+  cursor: pointer;
+  pointer-events: auto;
+}
+button:hover:enabled { border-color: var(--ink); }
+button:disabled { cursor: default; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+button.main { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
+button.main:hover { filter: brightness(1.1); }
+
+/* Buttons with text are wooden sticks, with a side like the letters of the title */
+.menu button, .buttons button:not([id=erase]), #levelsBack {
+  --wood: var(--spruce);
+  --side: color-mix(in srgb, var(--wood) 52%, #1c0a04);
+  font-family: Bahnschrift, "DIN Alternate", "Segoe UI", system-ui, sans-serif;
+  font-weight: 600;
+  color: #2b160b;
+  background: var(--grain), var(--wood);
+  border: 0;
+  border-radius: 2px;
+  box-shadow: inset 0 1px #ffffff59, inset 1px 0 #ffffff26, 1px 1px var(--side), 2px 2px var(--side), 3px 3px var(--side),
+    4px 4px var(--side), 5px 5px var(--side), 8px 11px 12px #0003;
+  transition: transform .18s ease-out, box-shadow .1s;
+}
+.menu button.main, .buttons button.main { --wood: var(--cherry); color: #fff; }
+/* No two sticks have the same grain */
+.menu button:nth-child(2), .buttons button:nth-child(2) { background-position: -130px -70px, 0 0; }
+.menu button:nth-child(3), .buttons button:nth-child(3) { background-position: -260px -130px, 0 0; }
+.menu button:nth-child(4) { background-position: -60px -185px, 0 0; }
+/* They slide like a piece of the burr, and go down when you press */
+.menu button:hover, .buttons button:not([id=erase]):hover, #levelsBack:hover { filter: brightness(1.05); }
+.menu button { position: relative; }
+.menu button:hover { transform: translateX(10px); }
+.menu button:hover::before { content: ""; position: absolute; inset: 0 0 0 -10px; } /* so it doesn't slide away from the mouse */
+.menu button:active, .buttons button:not([id=erase]):active, #levelsBack:active {
+  transform: translate(3px, 3px);
+  box-shadow: inset 0 1px #ffffff59, 1px 1px var(--side), 2px 2px var(--side), 3px 4px 5px #0004;
+  transition-duration: .05s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .menu button, .buttons button, #levelsBack { transition: none !important; }
+  .menu button:hover { transform: none; }
+}
+.icon { width: 44px; padding: 0; display: grid; place-items: center; }
+.icon svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.buttons { display: flex; flex-wrap: wrap; gap: 14px; }
+
+/* Text floats over the burr without getting in the way of dragging */
+#titleScreen, header, footer, #corner { position: fixed; pointer-events: none; user-select: none; }
+
+/* ---- Title ---- */
+
+#titleScreen {
+  left: max(6vw, 24px);
+  top: 50%;
+  transform: translateY(-50%);
+  width: min(40vw, 400px);
+}
+#name svg { display: block; width: 100%; height: auto; }
+#titleScreen > p { margin: 20px 0 28px; font-size: 19px; }
+.menu { display: grid; gap: 15px; max-width: 280px; }
+.menu button { min-height: 50px; font-size: 18px; text-align: left; }
+
+/* ---- Puzzles ---- */
+
+#levelsScreen {
+  position: fixed;
+  inset: 0;
+  overflow: auto;
+  padding: 24px max(24px, calc(50% - 400px)) 32px;
+}
+.top { min-height: 44px; padding-right: 260px; margin-bottom: 24px; }
+.top h1 { font-size: 36px; }
+.top p { color: var(--quiet); }
+/* A wooden tray, with a block in it for each puzzle you've solved */
+#tray {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 24px;
+}
+.block {
+  aspect-ratio: 1;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  line-height: 1.3;
+  color: var(--quiet);
+  background: color-mix(in srgb, var(--back) 88%, #000);
+  border-color: transparent;
+  box-shadow: inset 0 4px 8px #0004;
+}
+.block strong { font-size: 44px; margin-bottom: auto; color: var(--ink); }
+.block.solved {
+  color: #fff;
+  background:
+    repeating-linear-gradient(94deg, #0000 0 9px, #0001 11px 12px, #0000 15px 22px, #ffffff12 24px),
+    var(--wood);
+  box-shadow: inset 0 2px #ffffff40, inset 0 -6px #0003, 0 5px 10px #0004;
+}
+.block.solved strong { color: inherit; }
+.block.solved.pale { color: #2b160b; }
+
+/* ---- Playing ---- */
+
+header { left: 16px; right: 196px; top: 16px; display: flex; align-items: center; gap: 14px; }
+header h1 { font-size: 24px; white-space: nowrap; }
+.tools { display: flex; gap: 8px; margin-left: auto; }
+#corner { right: 16px; top: 16px; display: flex; gap: 8px; }
+
+.cross, .muted .waves { display: none; }
+.muted .cross { display: inline; }
+
+/* The light and dark switch: a sun on the left by day, a moon on the right at night.
+   It goes the way the sun does, from left to right. */
+#theme { --slate: #4b5a6b; padding: 0; background: none; border: 0; border-radius: 22px; }
+#theme svg { display: block; width: 64px; height: 36px; }
+.track { fill: #a9bac6; stroke: #7d93a1; transition: fill .3s, stroke .3s; }
+.stars { fill: #fff; opacity: 0; transition: opacity .3s; }
+.knob { fill: #fff; transition: transform .3s; }
+.moon, .sun { fill: var(--slate); transition: opacity .3s; }
+.sun path { stroke: var(--slate); stroke-width: 2.2; stroke-linecap: round; }
+.moon, [data-theme=dark] .sun { opacity: 0; }
+[data-theme=dark] .track { fill: var(--slate); stroke: #75879a; }
+[data-theme=dark] .stars, [data-theme=dark] .moon { opacity: 1; }
+[data-theme=dark] .knob { transform: translateX(28px); }
+#theme:hover .track { stroke: var(--ink); }
+@media (prefers-reduced-motion: reduce) { #theme * { transition: none; } }
+
+/* The switch between the burrs with 6 and 12 pieces */
+#burrSwitch { padding: 0; background: none; border: 0; border-radius: 22px; }
+#burrSwitch svg { display: block; width: 72px; height: 36px; }
+.slot { fill: #a9bac6; stroke: #7d93a1; transition: fill .3s, stroke .3s; }
+.chosen { fill: #fff; transition: transform .3s; }
+[data-theme=dark] .slot { fill: #4b5a6b; stroke: #75879a; }
+#burrSwitch:hover .slot { stroke: var(--ink); }
+#burrSwitch g { transition: opacity .3s; }
+#burrSwitch .pale { fill: #c98a55; }
+#burrSwitch .deep { fill: #7d3f28; }
+[data-theme=dark] [aria-checked=false] .twelve .deep, [data-theme=dark] [aria-checked=true] .six .deep { fill: #c0704c; }
+#burrSwitch .end { fill: #e9c596; }
+[aria-checked=false] .twelve, [aria-checked=true] .six { opacity: .7; }
+[aria-checked=true] .chosen { transform: translateX(36px); }
+@media (prefers-reduced-motion: reduce) { #burrSwitch * { transition: none; } }
+[data-now=game] #burrSwitch { display: none; }
+[data-now=howto] header { right: 276px; }
+/* You just pressed How to play, so the title is only there for screen readers */
+[data-now=howto] #title { position: absolute; clip-path: inset(50%); }
+
+#useHint { display: flex; align-items: center; gap: 2px; padding: 0 12px; }
+#useHint svg { width: 20px; height: 24px; display: block; fill: none; stroke: var(--ink); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+#useHint .on .glass { fill: var(--lamp); }
+[data-theme=dark] #useHint .on .glass { stroke: var(--lamp); }
+#useHint .off { stroke: var(--line); }
+#useHint .off .glass { fill: var(--lamp-off); }
+
+footer { left: 0; right: 0; bottom: 24px; display: flex; justify-content: center; align-items: center; gap: 18px; font-variant-numeric: tabular-nums; }
+#sticks { display: flex; gap: 5px; }
+#sticks i { width: 11px; height: 30px; border-radius: 2px; box-shadow: inset 0 0 0 1px #0003; }
+#sticks .out { box-shadow: inset 0 0 0 1px var(--line); }
+.finished header .tools, .finished footer, .finished #howTo { display: none; }
+
+/* ---- How to play ---- */
+
+#howTo {
+  position: fixed;
+  left: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 330px;
+  max-height: calc(100% - 152px);
+  overflow: auto;
+  padding: 20px;
+  background: var(--panel);
+  border-radius: 6px;
+  box-shadow: 0 8px 24px #0003;
+}
+#lessons { list-style: none; padding: 0; margin: 14px 0 20px; display: grid; gap: 12px; }
+#lessons li { position: relative; padding-left: 34px; color: var(--quiet); }
+#lessons li::before { content: ""; position: absolute; left: 0; top: 1px; width: 22px; height: 22px; border-radius: 3px; border: 2px solid var(--line); }
+#lessons .now::before { border-color: var(--accent); }
+#lessons .learned::before { background: var(--accent); border-color: var(--accent); }
+#lessons .learned::after { content: ""; position: absolute; left: 8px; top: 5px; width: 6px; height: 11px; border: solid var(--on-accent); border-width: 0 2.5px 2.5px 0; transform: rotate(42deg); }
+#lessons strong { display: block; color: var(--ink); font-weight: 600; }
+#lessons i { position: absolute; clip-path: inset(50%); }
+
+/* ---- The result ---- */
+
+#done {
+  position: fixed;
+  left: 50%;
+  bottom: 28px;
+  transform: translateX(-50%);
+  width: min(460px, 100% - 32px);
+  text-align: center;
+  pointer-events: none;
+}
+#done h2 { font-size: 40px; }
+#done dl { display: flex; justify-content: center; gap: 36px; margin: 14px 0 10px; }
+#done dl div { display: flex; flex-direction: column-reverse; }
+#done dd { font-size: 32px; }
+#done dt { color: var(--quiet); font-size: 15px; }
+#done .buttons { justify-content: center; margin-top: 18px; }
+
+/* ---- Settings ---- */
+
+dialog {
+  margin: auto;
+  width: min(440px, 100% - 32px);
+  padding: 22px 24px 24px;
+  color: var(--ink);
+  /* A frame of four sticks: the top and bottom ones lie over the upright ones */
+  --long: #b5683f;
+  --short: #84492f;
+  --side: #3d1f13;
+  border: 16px solid transparent;
+  border-radius: 2px;
+  background:
+    linear-gradient(var(--panel), var(--panel)) padding-box,
+    linear-gradient(#ffffff40, #ffffff40) top / 100% 1px no-repeat border-box,
+    linear-gradient(#0006, #0006) 0 16px / 100% 1px no-repeat border-box,
+    linear-gradient(#0006, #0006) 0 calc(100% - 16px) / 100% 1px no-repeat border-box,
+    var(--strip) top repeat-x border-box,
+    var(--strip) bottom repeat-x border-box,
+    linear-gradient(var(--long), var(--long)) top / 100% 16px no-repeat border-box,
+    linear-gradient(var(--long), var(--long)) bottom / 100% 16px no-repeat border-box,
+    var(--upright) border-box,
+    linear-gradient(var(--short), var(--short)) border-box;
+  box-shadow: 1px 1px var(--side), 2px 2px var(--side), 3px 3px var(--side), 4px 4px var(--side), 5px 5px var(--side),
+    6px 6px var(--side), 7px 7px var(--side), 14px 22px 40px #0007;
+}
+dialog::backdrop { background: #0a181db0; }
+dialog h2 svg { display: block; height: 30px; width: auto; max-width: 100%; }
+fieldset { border: 0; padding: 0; margin: 20px 0; }
+legend { padding: 0 0 6px; font-weight: 600; }
+/* A groove, with a wooden block in it at your choice */
+fieldset div {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  padding: 4px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--back) 82%, #000);
+  box-shadow: inset 0 3px 6px #0005, inset 0 0 0 1px #0002, 0 1px #ffffff30;
+}
+fieldset label { flex: 1 1 auto; position: relative; cursor: pointer; }
+fieldset input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+fieldset span { display: grid; place-items: center; min-height: 40px; padding: 0 10px; border-radius: 2px; text-align: center; }
+fieldset label:hover input:not(:checked) + span { background: #ffffff26; }
+fieldset i {
+  position: absolute;
+  z-index: -1; /* under the texts */
+  border-radius: 2px;
+  background: var(--grain), var(--cherry);
+  box-shadow: inset 0 1px #ffffff59, inset 0 -3px #0003, 0 2px 4px #0006;
+  transition: left .28s cubic-bezier(.45, .05, .25, 1), width .28s cubic-bezier(.45, .05, .25, 1);
+}
+fieldset span { font-weight: 600; transition: color .2s; }
+fieldset input:checked + span { color: #fff; }
+@media (prefers-reduced-motion: reduce) { fieldset i, fieldset span { transition: none; } }
+fieldset input:focus-visible + span { outline: 3px solid var(--ink); outline-offset: 2px; }
+dialog .buttons { justify-content: space-between; margin-top: 28px; }
+#erase { background: none; border: 0; padding: 0 4px; color: var(--quiet); text-decoration: underline; text-underline-offset: 4px; }
+#erase:hover:enabled { color: var(--ink); }
+#erase.sure { color: var(--accent); font-weight: 600; }
+#erase:disabled { opacity: .5; }
+
+/* ---- Narrow windows and phones ---- */
+
+@media (max-width: 819px) and (max-aspect-ratio: 5/4) {
+  #titleScreen { left: 0; right: 0; top: auto; bottom: 28px; transform: none; width: auto; display: grid; justify-items: center; text-align: center; }
+  #name { width: min(260px, 60vw); }
+  #titleScreen > p { margin: 14px 0 18px; font-size: 17px; }
+  .menu { width: min(320px, 100% - 48px); max-width: none; gap: 11px; }
+  .menu button { min-height: 44px; text-align: center; }
+  body[data-now=title] { background-image: radial-gradient(circle at 50% 28%, var(--glow), var(--back) 60%); }
+
+  #howTo { left: 12px; right: 12px; top: auto; bottom: 12px; transform: none; width: auto; max-height: 46%; padding: 16px; }
+  #lessons { gap: 8px; margin: 10px 0 14px; }
+  #lessons li:not(.now) span { display: none; }
+}
+@media (max-width: 600px) {
+  header { left: 12px; right: 12px; top: 12px; flex-wrap: wrap; gap: 10px; }
+  header h1 { font-size: 20px; }
+  .tools { width: 100%; margin: 0; }
+  #corner { right: 12px; top: 12px; }
+  #levelsScreen { padding: 12px 16px 24px; }
+  #tray { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .block { aspect-ratio: 1.35; }
+  #done dl { gap: 24px; }
+  #done h2 { font-size: 32px; }
+}
+
+/* ---- Short, wide windows, and phones on their side ---- */
+
+@media (max-height: 560px) and (min-aspect-ratio: 5/4) {
+  #titleScreen { left: 24px; width: min(44%, 300px); }
+  #name { width: 200px; }
+  #titleScreen > p { margin: 10px 0 14px; font-size: 16px; }
+  .menu { grid-template-columns: 1fr 1fr; gap: 11px; }
+  .menu .main { grid-column: 1 / -1; }
+  .menu #toSettings { grid-column: 1 / -1; }
+  .menu button { min-height: 44px; font-size: 16px; padding: 0 12px; }
+
+  #howTo { top: 72px; transform: none; max-height: calc(100% - 84px); padding: 14px 16px; font-size: 15px; }
+  #lessons { gap: 6px; margin: 8px 0 12px; }
+  #lessons li:not(.now) span { display: none; }
+
+  #done { left: 24px; top: 50%; bottom: auto; transform: translateY(-50%); width: min(44%, 320px); text-align: left; }
+  #done h2 { font-size: 30px; }
+  #done dl { gap: 20px; justify-content: flex-start; margin: 8px 0; }
+  #done dd { font-size: 26px; }
+  #done .buttons { justify-content: flex-start; margin-top: 12px; }
+
+  footer { bottom: 10px; }
+  .block { aspect-ratio: 1.35; }
+  dialog { padding: 16px 20px; max-height: calc(100% - 16px); }
+  dialog h2 svg { height: 22px; }
+  fieldset { margin: 8px 0; }
+  dialog .buttons { margin-top: 14px; }
+}
+
+@media (max-width: 600px) { [data-now=howto] header { right: 12px; } }
+@media (max-width: 430px) { .top { padding: 52px 0 0; } }
+
+/* No room for everything on the smallest phones. Sound is in the settings too */
+@media (max-width: 350px) { #sound { display: none; } }
